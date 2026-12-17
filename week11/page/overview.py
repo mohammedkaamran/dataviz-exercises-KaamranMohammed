@@ -50,7 +50,7 @@ c4.metric('Orders', f"{now['orders']:,}", f"{growth['orders']:+.1%} vs {latest -
 
 # Tabs: SIDEWAYS views. 
 
-tab_time, tab_who = st.tabs(['Over time', 'Who'])
+tab_time, tab_who = st.tabs(['Over time','where', 'Who'])
 
 with tab_time:
     by_month = (df.assign(month=df['order_date'].dt.month)
@@ -81,6 +81,62 @@ with tab_time:
     fig.add_annotation(x=12, y=dec.drop(latest).max(), text='Earlier years', showarrow=False,
                        xanchor='left', xshift=8, font={'color': 'slategrey'})
     st.plotly_chart(fig, width='stretch')
+
+with tab_where:
+    col_map, col_region = st.columns([1.6, 1])
+
+    # Profit margin by state
+    state_data = (
+        this_year.groupby(['state', 'state_code'], as_index=False)
+        [['sales', 'profit']].sum()
+    )
+    state_data['margin'] = state_data['profit'] / state_data['sales']
+
+    with col_map:
+        fig_map = px.choropleth(
+            state_data,
+            locations='state_code',
+            locationmode='USA-states',
+            color='margin',
+            hover_name='state',
+            color_continuous_scale=[
+                '#E69F00', '#FFFFFF', '#2E75B6'
+            ],
+            color_continuous_midpoint=0,
+            title=f'Profit margin by state, {latest}',
+            scope='usa',
+            template='plotly_white'
+        )
+        st.plotly_chart(fig_map, width='stretch')
+
+    # Profit margin by region
+    region_data = (
+        this_year.groupby('region', as_index=False)
+        [['sales', 'profit']].sum()
+    )
+    region_data['margin'] = region_data['profit'] / region_data['sales']
+    region_data = region_data.sort_values('margin')
+
+    with col_region:
+        fig_region = px.bar(
+            region_data,
+            x='margin',
+            y='region',
+            orientation='h',
+            title=f'Profit margin by region, {latest}',
+            template='plotly_white'
+        )
+
+        fig_region.update_traces(
+            marker_color=[
+                '#E69F00' if x < 0 else '#2E75B6'
+                for x in region_data['margin']
+            ],
+            texttemplate='%{x:.1%}',
+            textposition='outside'
+        )
+        fig_region.update_xaxes(tickformat='.0%')
+        st.plotly_chart(fig_region, width='stretch')
 
 with tab_who:
     seg = (df[df['order_year'] >= latest - 1]
