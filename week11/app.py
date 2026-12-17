@@ -12,10 +12,12 @@ pg = st.navigation({
         st.Page('pages/overview.py', title='How is the business performing?',
                 icon=':material/monitoring:', default=True),
     ],
-    'Diagnose': [
-        st.Page('pages/products.py', title='Which products make and lose money?',
-                icon=':material/category:'),
-    ],
+   'Diagnose': [
+    st.Page('pages/products.py', title='Which products make and lose money?',
+            icon=':material/category:'),
+    st.Page('pages/discounts.py', title='How do discounts affect profit?',
+            icon=':material/percent:'),
+],
 }, position='top')   # navigation on top: the sidebar is kept free for filters 
 
 pg.run()
